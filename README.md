@@ -2,7 +2,7 @@
 
 A web page that opens PowerPoint files (`.pptx` and `.ppt`) and presents them full screen on a touch board. Files opened from the board or a USB stick are read in the browser and are not uploaded anywhere.
 
-**Open it on the board:** https://itzgosho.me/board-presenter/
+**Open it on the board:** https://itzgosho.github.io/board-presenter/
 
 ## Hosting
 
@@ -12,7 +12,7 @@ The page is served by GitHub Pages from the `main` branch. Pushing to `main` upd
 
 - **USB stick or downloaded file:** tap **Open a presentation** and choose it.
 - **Through GitHub:** upload it to the `decks` folder. It appears as a button on the home screen about a minute later. These files are public: anyone with the link can open them.
-- **Direct link:** `https://itzgosho.me/board-presenter/?deck=lesson.pptx` opens `decks/lesson.pptx` straight away.
+- **Direct link:** `https://itzgosho.github.io/board-presenter/?deck=lesson.pptx` opens `decks/lesson.pptx` straight away.
 
 ## While presenting
 
