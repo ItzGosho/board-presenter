@@ -93,6 +93,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   gap: calc(var(--u) * 3); padding: calc(var(--u) * 4); background: var(--board); text-align: center;
 }
 #message p { margin: 0; max-width: 34em; font-size: calc(var(--u) * 2.5); }
+#message #message-detail { font-size: calc(var(--u) * 1.5); overflow-wrap: anywhere; user-select: text; }
+#message #message-detail:empty { display: none; }
 #message button { min-height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 4); font-size: calc(var(--u) * 2); font-weight: 600; background: var(--yellow); color: var(--ink); border-radius: var(--u); }
 
 @media (prefers-reduced-motion: reduce) { #bar { transition: none !important; } }

@@ -30,11 +30,17 @@ await build({
     setup(b) {
       b.onLoad({ filter: /react-pptx[\\/]dist[\\/]chunk-.*\.js$/ }, async ({ path }) => {
         const code = await readFile(path, 'utf8');
-        const patched = code.replace(
+        let patched = code.replace(
           /new Worker\(new URL\("\.\/native-parser-worker\.js", import\.meta\.url\), \{\s*type: "module",/,
           'new Worker(new URL("app/parser.js", document.baseURI), {',
         );
         if (patched === code && code.includes('new Worker(')) throw new Error('Worker patch no longer matches ' + path);
+        // The library discards the parser's own error. Keep it so the error screen can show it.
+        const swallowed = /if \(failure\) throw failure;(\s*)return null;/;
+        if (code.includes('new Worker(')) {
+          if (!swallowed.test(patched)) throw new Error('Error patch no longer matches ' + path);
+          patched = patched.replace(swallowed, 'if (failure) throw failure;$1window.presenterCause = error;$1return null;');
+        }
         return { contents: patched, loader: 'js' };
       });
     },

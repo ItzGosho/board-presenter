@@ -29,6 +29,7 @@ const ERRORS = {
 
 function open(source, name) {
   destroyViewer();
+  window.presenterCause = null;
   message.hidden = true;
   home.hidden = true;
   show.hidden = false;
@@ -63,16 +64,20 @@ function open(source, name) {
     },
     onError(error) {
       console.error(error);
-      fail(ERRORS[error.code] || 'This presentation could not be opened. Open it in PowerPoint, save it as a new .pptx, and try that file.');
+      if (ERRORS[error.code]) return fail(ERRORS[error.code]);
+      const causes = [error, error.cause, window.presenterCause].filter(Boolean).map((c) => c.message || String(c));
+      fail('This presentation could not be opened on this device.',
+        [...new Set(causes)].join(' | ') + ' | ' + navigator.userAgent);
     },
   });
 }
 
-function fail(text) {
+function fail(text, detail = '') {
   // Deferred: this runs inside a viewer callback, and closing destroys the viewer.
   setTimeout(() => {
     close();
     $('message-text').textContent = text;
+    $('message-detail').textContent = detail;
     message.hidden = false;
     $('message-ok').focus();
   });
