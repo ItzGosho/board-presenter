@@ -18,9 +18,9 @@ The page is served by GitHub Pages from the `main` branch. Pushing to `main` upd
 
 | To | Do this |
 | --- | --- |
-| Next slide | Tap the slide, swipe left, or press Page Down, Space or an arrow key |
-| Previous slide | Swipe right, or press Page Up or an arrow key |
-| Show the controls | Tap the bottom edge of the screen |
+| Next slide | Tap the right side, swipe left, or press Page Down, Space or an arrow key |
+| Previous slide | Tap the left side, swipe right, or press Page Up or an arrow key |
+| Show the controls | Tap the middle of the screen |
 | See all slides | Tap the slide counter in the controls |
 | Black screen | Press B |
 

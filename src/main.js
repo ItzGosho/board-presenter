@@ -175,9 +175,16 @@ stage.addEventListener('click', (e) => {
 }, true);
 stage.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.target.closest(INTERACTIVE)) return;
-  // Tapping the bottom edge only brings the controls up; tapping the slide advances.
-  if (e.clientY > innerHeight * 0.88) return wakeBar();
-  go(slide + 1);
+  // Left side goes back, right side goes forward, the middle and the bottom edge show the controls.
+  const x = e.clientX / innerWidth;
+  const middle = x > 0.3 && x < 0.7;
+  if (middle || e.clientY > innerHeight * 0.88) {
+    // A second tap puts them away again. Not with a mouse, whose movement has just shown them.
+    if (e.pointerType === 'touch' && !show.classList.contains('idle')) hideBar();
+    else wakeBar();
+    return;
+  }
+  go(slide + (x < 0.5 ? -1 : 1));
 });
 blank.addEventListener('click', () => { blank.hidden = true; });
 
@@ -189,7 +196,7 @@ function hideBar() {
 function wakeBar() {
   show.classList.remove('idle');
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(hideBar, 3500);
+  idleTimer = setTimeout(hideBar, 5000);
 }
 show.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') wakeBar(); });
 bar.addEventListener('focusin', wakeBar);

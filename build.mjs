@@ -1,6 +1,7 @@
 // Bundles src/ and the PowerPoint library into app/, which GitHub Pages serves as is.
 import { build } from 'esbuild';
-import { copyFile, cp, mkdir, readFile, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const lib = 'node_modules/@extend-ai/react-pptx';
 await rm('app', { recursive: true, force: true });
@@ -50,3 +51,11 @@ await build({
 await copyFile(`${lib}/dist/pptx_wasm_bg.wasm`, 'app/pptx.wasm');
 await copyFile(`${lib}/LICENSE`, 'app/LICENSE-react-pptx.txt');
 await cp(`${lib}/THIRD_PARTY_LICENSES`, 'app/third-party-licenses', { recursive: true });
+
+// Stamp the file links so browsers fetch the new version instead of a saved old one.
+let html = await readFile('index.html', 'utf8');
+for (const file of ['app/main.js', 'app/main.css']) {
+  const hash = createHash('sha256').update(await readFile(file)).digest('hex').slice(0, 8);
+  html = html.replace(new RegExp(`"${file}(\\?v=\\w+)?"`), `"${file}?v=${hash}"`);
+}
+await writeFile('index.html', html);
