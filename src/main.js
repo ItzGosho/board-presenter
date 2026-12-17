@@ -305,19 +305,13 @@ const openHosted = (name) => open(new URL('decks/' + encodeURIComponent(name), d
 
 // GitHub Pages cannot list a folder, but GitHub's public API can.
 async function listDecks() {
-  const owner = (location.hostname.match(/^([^.]+)\.github\.io$/i) || [])[1];
-  if (!owner) return;
-  const first = location.pathname.split('/')[1];
-  const repos = first && !/\.html?$/i.test(first) ? [first, location.hostname] : [location.hostname];
+  const repo = document.querySelector('meta[name="github-repo"]').content;
+  if (!repo) return;
   let names = null;
-  for (const repo of repos) {
-    try {
-      const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/decks`);
-      if (!r.ok) continue;
-      names = (await r.json()).filter((f) => f.type === 'file' && PRESENTATION.test(f.name)).map((f) => f.name);
-      break;
-    } catch (e) { /* offline or blocked: fall back to the remembered list */ }
-  }
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/decks`);
+    if (r.ok) names = (await r.json()).filter((f) => f.type === 'file' && PRESENTATION.test(f.name)).map((f) => f.name);
+  } catch (e) { /* offline or blocked: fall back to the remembered list */ }
   try {
     const key = 'decks:' + location.pathname;
     if (names) localStorage.setItem(key, JSON.stringify(names));
