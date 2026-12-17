@@ -1,0 +1,13 @@
+{
+  "name": "board-presenter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "npx --yes http-server . -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "@extend-ai/react-pptx": "0.7.0",
+    "esbuild": "0.28.2"
+  }
+}

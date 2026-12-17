@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12372e">
+<title>Board Presenter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312372e'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23f6d257'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app/main.css">
+</head>
+<body>
+
+<main id="home">
+  <div class="home-inner">
+    <button id="open" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12L10 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></svg>
+      <span class="open-title">Open a presentation</span>
+      <span class="open-note">PowerPoint files, .pptx or .ppt</span>
+    </button>
+    <!-- No "accept" filter: Android file pickers often grey out .ppt/.pptx when one is set. -->
+    <input id="file" type="file" hidden>
+    <section id="decks" hidden>
+      <h2>On this site</h2>
+      <ul id="deck-list"></ul>
+    </section>
+  </div>
+</main>
+
+<div id="show" hidden>
+  <div id="stage"></div>
+  <div id="blank" hidden></div>
+  <div id="bar" role="toolbar" aria-label="Presentation controls">
+    <div class="group">
+      <button type="button" data-do="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-do="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="group">
+      <button type="button" data-do="grid" class="wide" aria-label="All slides"><svg viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 14h6v5H4zM14 14h6v5h-6z"/></svg><span id="count"></span></button>
+      <button type="button" data-do="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button type="button" data-do="close" aria-label="Close presentation"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="group">
+      <button type="button" data-do="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-do="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div id="grid" hidden></div>
+</div>
+
+<div id="message" role="alert" hidden>
+  <p id="message-text"></p>
+  <button id="message-ok" type="button">Back</button>
+</div>
+
+<script type="module" src="app/main.js"></script>
+<script>
+  // Plain old JavaScript on purpose: it has to run when the browser is too old for the app.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (window.presenterReady) return;
+      document.getElementById('message-text').textContent =
+        'This browser could not start the presenter. Update the browser on the board (Chrome 80 or newer), or install Chrome, Edge or Firefox on it.';
+      document.getElementById('message-ok').style.display = 'none';
+      document.getElementById('message').hidden = false;
+    }, 1500);
+  });
+</script>
+</body>
+</html>
