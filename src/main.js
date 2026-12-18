@@ -17,6 +17,73 @@ let total = 0;
 let thumbCleanups = [];
 let thumbObserver = null;
 
+/* ---------- Log ----------
+   Kept on this device only, so problems seen on the board can be read on the board. */
+
+const LOG_KEY = 'presenter-log';
+const LOG_MAX = 300;
+
+function readLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) { return []; }
+}
+
+function log(text, kind = '') {
+  const entries = readLog();
+  entries.push({ t: Date.now(), text: String(text).slice(0, 1500), kind });
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(entries.slice(-LOG_MAX))); } catch (e) { /* storage unavailable */ }
+  if (!$('log').hidden) showLog();
+}
+
+const describe = (e) => (e && (e.stack || e.message)) || String(e);
+const megabytes = (bytes) => (bytes / 1048576).toFixed(1) + ' MB';
+
+function showLog() {
+  const memory = navigator.deviceMemory ? navigator.deviceMemory + ' GB memory, ' : '';
+  $('log-device').textContent = `${memory}window ${innerWidth}x${innerHeight} at ${devicePixelRatio}x, ` +
+    `${navigator.onLine ? 'online' : 'offline'}. ${navigator.userAgent}`;
+  const list = $('log-list');
+  list.replaceChildren();
+  const entries = readLog();
+  // Newest attempt first, but each attempt's own lines in the order they happened.
+  const attempts = [];
+  for (const entry of entries) {
+    if (entry.kind === 'start' || !attempts.length) attempts.push([]);
+    attempts[attempts.length - 1].push(entry);
+  }
+  for (const entry of attempts.reverse().flat()) {
+    const item = document.createElement('li');
+    item.className = entry.kind;
+    const when = new Date(entry.t);
+    item.textContent = `${when.toLocaleDateString()} ${when.toLocaleTimeString()}  ${entry.text}`;
+    list.append(item);
+  }
+  if (!entries.length) {
+    const item = document.createElement('li');
+    item.className = 'empty';
+    item.textContent = 'Nothing yet. Each presentation opened on this device is recorded here.';
+    list.append(item);
+  }
+  $('log').hidden = false;
+}
+
+// Hidden so it never gets in the way: tap the top-left corner five times within three seconds.
+// Works on the home screen and on an error message, not during a presentation.
+let cornerTaps = [];
+document.addEventListener('click', (e) => {
+  if (!show.hidden || e.clientX > innerWidth * 0.12 || e.clientY > innerHeight * 0.18) { cornerTaps = []; return; }
+  const now = Date.now();
+  cornerTaps = cornerTaps.filter((t) => now - t < 3000).concat(now);
+  if (cornerTaps.length >= 5) { cornerTaps = []; showLog(); }
+});
+$('log-close').addEventListener('click', () => { $('log').hidden = true; });
+$('log-clear').addEventListener('click', () => {
+  try { localStorage.removeItem(LOG_KEY); } catch (e) { /* storage unavailable */ }
+  showLog();
+});
+
+window.addEventListener('error', (e) => log('Script error: ' + describe(e.error || e.message), 'bad'));
+window.addEventListener('unhandledrejection', (e) => log('Unhandled error: ' + describe(e.reason), 'bad'));
+
 /* ---------- Opening and closing ---------- */
 
 const ERRORS = {
@@ -27,9 +94,35 @@ const ERRORS = {
   'resource-limit': 'This presentation is too large to open here. Compress its pictures in PowerPoint and try again.',
 };
 
+// What kind of file this really is, whatever its name says.
+function signature(buffer) {
+  const b = new Uint8Array(buffer.slice(0, 8));
+  if (b[0] === 0x50 && b[1] === 0x4b) return 'zip container (.pptx)';
+  if (b[0] === 0xd0 && b[1] === 0xcf) return 'OLE container (.ppt, or password protected)';
+  return 'unknown, starts with ' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(' ');
+}
+
+async function openFile(file) {
+  log(`Open file "${file.name}", ${megabytes(file.size)}, type "${file.type || 'none'}"`, 'start');
+  goFullscreen(); // has to happen now, while the tap that chose the file still counts
+  let buffer;
+  try {
+    // Read here rather than in the library, so a file the board cannot read is told apart from one it cannot show.
+    buffer = await file.arrayBuffer();
+  } catch (error) {
+    log('Reading the file failed: ' + describe(error), 'bad');
+    return fail('The board could not read this file. Copy it to the board’s Downloads folder and open it from there.', describe(error));
+  }
+  log(`Read ${megabytes(buffer.byteLength)}: ${signature(buffer)}`);
+  open(buffer, file.name);
+}
+
 function open(source, name) {
   destroyViewer();
   window.presenterCause = null;
+  const started = Date.now();
+  const seconds = () => ((Date.now() - started) / 1000).toFixed(1) + ' s';
+  if (typeof source === 'string') log(`Open hosted "${name}" from ${source}`, 'start');
   message.hidden = true;
   home.hidden = true;
   show.hidden = false;
@@ -55,8 +148,19 @@ function open(source, name) {
     parseOptions: { maxInputBytes: 500 * 1024 * 1024 },
     onLoad(presentation) {
       total = presentation.document.slides.length;
+      log(`Parsed in ${seconds()}: ${total} slides, format ${presentation.document.format}`);
+      const counts = {};
+      for (const w of presentation.warnings) counts[w.code] = (counts[w.code] || 0) + 1;
+      const codes = Object.keys(counts);
+      if (codes.length) log('Content that may not look right: ' + codes.map((c) => `${c} x${counts[c]}`).join(', '));
+      for (const w of presentation.warnings.slice(0, 25)) {
+        log(`  ${w.slideIndex === undefined ? '' : 'slide ' + (w.slideIndex + 1) + ': '}${w.message}`);
+      }
       updateBar();
       if (!total) fail('This presentation has no slides.');
+    },
+    onReady() {
+      log(`Showing first slide after ${seconds()}`);
     },
     onSlideChange(index) {
       slide = index;
@@ -64,8 +168,10 @@ function open(source, name) {
     },
     onError(error) {
       console.error(error);
-      if (ERRORS[error.code]) return fail(ERRORS[error.code]);
       const causes = [error, error.cause, window.presenterCause].filter(Boolean).map((c) => c.message || String(c));
+      log(`Failed after ${seconds()} on slide ${slide + 1} of ${total || '?'} [${error.code}]: ` +
+        [...new Set(causes)].join(' | '), 'bad');
+      if (ERRORS[error.code]) return fail(ERRORS[error.code]);
       fail('This presentation could not be opened on this device.',
         [...new Set(causes)].join(' | ') + ' | ' + navigator.userAgent);
     },
@@ -301,7 +407,7 @@ $('message-ok').addEventListener('click', () => { message.hidden = true; });
 fileInput.addEventListener('change', () => {
   const file = fileInput.files[0];
   fileInput.value = ''; // so the same file can be chosen again
-  if (file) open(file, file.name);
+  if (file) openFile(file);
 });
 
 document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dragging'); });
@@ -310,7 +416,7 @@ document.addEventListener('drop', (e) => {
   e.preventDefault();
   document.body.classList.remove('dragging');
   const file = e.dataTransfer.files[0];
-  if (file) open(file, file.name);
+  if (file) openFile(file);
 });
 
 const openHosted = (name) => open(new URL('decks/' + encodeURIComponent(name), document.baseURI).href, name);
@@ -351,4 +457,8 @@ listDecks();
 // ?deck=lesson.pptx opens decks/lesson.pptx straight away.
 const linked = new URLSearchParams(location.search).get('deck');
 if (linked) openHosted(linked);
-else window.addEventListener('load', () => fetch(wasmUrl).catch(() => {})); // warm the cache
+else window.addEventListener('load', () => {
+  // Warms the cache, and records it if the network keeps the parser from loading.
+  fetch(wasmUrl).then((r) => { if (!r.ok) log(`PowerPoint parser download failed: HTTP ${r.status}`, 'bad'); })
+    .catch((error) => log('PowerPoint parser download failed: ' + describe(error), 'bad'));
+});

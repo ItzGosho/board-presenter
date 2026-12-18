@@ -97,4 +97,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 #message #message-detail:empty { display: none; }
 #message button { min-height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 4); font-size: calc(var(--u) * 2); font-weight: 600; background: var(--yellow); color: var(--ink); border-radius: var(--u); }
 
+#log button { background: var(--board-2); color: var(--chalk); }
+
+/* Log */
+#log { position: fixed; inset: 0; z-index: 20; overflow-y: auto; background: var(--board); padding: calc(var(--u) * 3); user-select: text; }
+.log-head { display: grid; grid-template-columns: 1fr auto auto; gap: calc(var(--u) * 1.5); align-items: center; }
+.log-head h2 { margin: 0; font-size: calc(var(--u) * 3); }
+#log button { min-height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 2); font-weight: 600; border-radius: var(--u); }
+#log #log-close { background: var(--yellow); color: var(--ink); }
+#log-device, #log-list { font-family: ui-monospace, "Roboto Mono", Menlo, monospace; font-size: calc(var(--u) * 1.6); overflow-wrap: anywhere; }
+#log-device { margin: calc(var(--u) * 2) 0; opacity: .8; }
+#log-list { list-style: none; margin: 0; padding: 0; }
+#log-list li { padding: calc(var(--u) * .6) 0; border-top: 1px solid rgba(255,255,255,.15); white-space: pre-wrap; }
+#log-list li.start { margin-top: calc(var(--u) * 1.5); border-top: 2px solid var(--yellow); font-weight: 700; }
+#log-list li.bad { color: #ffb4a8; }
+#log-list li.empty { border: 0; opacity: .8; }
+
 @media (prefers-reduced-motion: reduce) { #bar { transition: none !important; } }

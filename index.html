@@ -8,7 +8,7 @@
 <meta name="github-repo" content="ItzGosho/board-presenter">
 <title>Board Presenter</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312372e'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23f6d257'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app/main.css?v=e137c299">
+<link rel="stylesheet" href="app/main.css?v=deedc559">
 </head>
 <body>
 
@@ -27,6 +27,16 @@
     </section>
   </div>
 </main>
+
+<div id="log" hidden>
+  <div class="log-head">
+    <h2>Log</h2>
+    <button id="log-clear" type="button">Clear</button>
+    <button id="log-close" type="button">Back</button>
+  </div>
+  <p id="log-device"></p>
+  <ol id="log-list"></ol>
+</div>
 
 <div id="show" hidden>
   <div id="stage"></div>
@@ -55,7 +65,7 @@
   <button id="message-ok" type="button">Back</button>
 </div>
 
-<script type="module" src="app/main.js?v=d6826ebb"></script>
+<script type="module" src="app/main.js?v=c611a14d"></script>
 <script>
   // Plain old JavaScript on purpose: it has to run when the browser is too old for the app.
   window.addEventListener('load', function () {

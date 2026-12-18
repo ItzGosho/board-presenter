@@ -26,6 +26,10 @@ The page is served by GitHub Pages from the `main` branch. Pushing to `main` upd
 
 Presentation clickers work as keyboards, so they work here too.
 
+## When a presentation does not work
+
+The page keeps a log on the board: every file opened, each step, the exact error, and warnings about content it cannot show properly. To see it, go to the home screen and **tap the top-left corner five times quickly**. Take a photo of it. The log stays on that board and is not sent anywhere.
+
 ## Limits
 
 - Animations and slide transitions do not play. Each slide appears complete.
